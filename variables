@@ -1,9 +1,15 @@
-# Path
+# Path (HOMEBREW_PREFIX is set at the top of .profile)
 userbin=$HOME/bin
-homebrew=/opt/homebrew/bin:/opt/homebrew/sbin
-libpq=/opt/homebrew/opt/libpq/bin
 pipx=$HOME/.local/bin
-export PATH=$JAVA_HOME:$userbin:$homebrew:$libpq:$pipx:$PATH
+libpq=${HOMEBREW_PREFIX:+$HOMEBREW_PREFIX/opt/libpq/bin:}
+
+# Java: newest installed JDK, skipped if there isn't one
+if java_home="$(/usr/libexec/java_home 2>/dev/null)"; then
+  export JAVA_HOME="$java_home"
+fi
+unset java_home
+
+export PATH="${JAVA_HOME:+$JAVA_HOME/bin:}$userbin:$libpq$pipx:$PATH"
 
 # Some env variables
 export REDISTOGO_URL=redis://localhost:6379
@@ -12,9 +18,5 @@ export EDITOR=/usr/bin/vim
 # Weird ruby bug
 export OBJC_DISABLE_INITIALIZE_FORK_SAFETY=YES
 
-# Sentry integration
-SENTRY_AUTH_TOKEN=228d360e0dc95fa2a3d3b577435a902eb4b4cb764d33e90bad9ad420012931e7
-
 # Fixes gpg issue
 export GPG_TTY=$(tty)
-
